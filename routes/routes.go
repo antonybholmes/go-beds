@@ -8,9 +8,9 @@ import (
 	"github.com/antonybholmes/go-beds/beddb"
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-genome"
+	"github.com/antonybholmes/go-users/middleware"
+	"github.com/antonybholmes/go-users/token"
 	"github.com/antonybholmes/go-web"
-	"github.com/antonybholmes/go-web/auth/token"
-	"github.com/antonybholmes/go-web/middleware"
 )
 
 var (
