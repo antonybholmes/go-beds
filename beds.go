@@ -10,8 +10,8 @@ import (
 	"github.com/antonybholmes/go-seqs"
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
-	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-web/auth/sqlite"
+	webquery "github.com/antonybholmes/go-web/query"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -372,7 +372,7 @@ func (bdb *BedsDB) Search(q string,
 	// } else {
 	//search all platforms within assembly
 
-	assembly, err = web.FormatParam(assembly)
+	assembly, err = webquery.ValidateLowerCaseValue(assembly)
 	if err != nil {
 		return nil, err
 	}
