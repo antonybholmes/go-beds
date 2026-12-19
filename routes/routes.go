@@ -8,8 +8,9 @@ import (
 	"github.com/antonybholmes/go-beds/beddb"
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-genome"
+	"github.com/antonybholmes/go-users"
 	"github.com/antonybholmes/go-users/middleware"
-	"github.com/antonybholmes/go-users/token"
+
 	"github.com/antonybholmes/go-web"
 )
 
@@ -76,7 +77,7 @@ func ParseBedParamsFromPost(c *gin.Context) (*BedsParams, error) {
 // }
 
 func SearchSamplesRoute(c *gin.Context) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *token.AuthUserJwtClaims) {
+	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 		assembly := c.Param("assembly")
 
 		if assembly == "" {
@@ -104,7 +105,7 @@ func SearchSamplesRoute(c *gin.Context) {
 }
 
 func BedRegionsRoute(c *gin.Context) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *token.AuthUserJwtClaims) {
+	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 		params, err := ParseBedParamsFromPost(c)
 
 		if err != nil {
