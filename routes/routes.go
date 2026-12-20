@@ -77,7 +77,7 @@ func ParseBedParamsFromPost(c *gin.Context) (*BedsParams, error) {
 // }
 
 func SearchSamplesRoute(c *gin.Context) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 		assembly := c.Param("assembly")
 
 		if assembly == "" {
@@ -105,7 +105,7 @@ func SearchSamplesRoute(c *gin.Context) {
 }
 
 func BedRegionsRoute(c *gin.Context) {
-	middleware.JwtUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
 		params, err := ParseBedParamsFromPost(c)
 
 		if err != nil {
