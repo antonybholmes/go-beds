@@ -10,7 +10,6 @@ import (
 	"github.com/antonybholmes/go-seqs"
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
-	"github.com/antonybholmes/go-web"
 	"github.com/antonybholmes/go-web/auth/sqlite"
 	webquery "github.com/antonybholmes/go-web/query"
 	_ "github.com/mattn/go-sqlite3"
@@ -195,7 +194,7 @@ func NewBedsDB(dbpath string) *BedsDB {
 
 func (bdb *BedsDB) CanViewSample(sampleId string,
 	isAdmin bool,
-	permissions []web.Permission) error {
+	permissions []string) error {
 	namedArgs := []any{sql.Named("id", sampleId)}
 
 	query, err := sqlite.MakePermissionsSql(seqs.CanViewSampleSql, isAdmin, permissions, &namedArgs)
@@ -254,7 +253,7 @@ func (bdb *BedsDB) CanViewSample(sampleId string,
 
 func (bdb *BedsDB) Datasets(assembly string,
 	isAdmin bool,
-	permissions []web.Permission) ([]*seqs.Dataset, error) {
+	permissions []string) ([]*seqs.Dataset, error) {
 	// build sql.Named args
 	namedArgs := []any{sql.Named("assembly", assembly)}
 
@@ -362,7 +361,7 @@ func (bdb *BedsDB) Beds(genome string, platform string) ([]*BedSample, error) {
 func (bdb *BedsDB) Search(q string,
 	assembly string,
 	isAdmin bool,
-	permissions []web.Permission) ([]*BedSample, error) {
+	permissions []string) ([]*BedSample, error) {
 	var rows *sql.Rows
 	var err error
 
@@ -432,7 +431,7 @@ func (bdb *BedsDB) Search(q string,
 func (bdb *BedsDB) Regions(sampleIds []string,
 	location *dna.Location,
 	isAdmin bool,
-	permissions []web.Permission) ([]*SampleBedRegions, error) {
+	permissions []string) ([]*SampleBedRegions, error) {
 
 	namedArgs := []any{sql.Named("chr", location.Chr()),
 		sql.Named("start", location.Start()),
