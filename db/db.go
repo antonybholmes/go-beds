@@ -9,6 +9,7 @@ import (
 	"github.com/antonybholmes/go-beds"
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-seqs"
+	seqsdb "github.com/antonybholmes/go-seqs/db"
 	"github.com/antonybholmes/go-sys"
 	"github.com/antonybholmes/go-sys/db"
 	"github.com/antonybholmes/go-web/auth/sqlite"
@@ -164,7 +165,7 @@ func CanViewSample(sampleId string,
 	permissions []string) error {
 	namedArgs := []any{sql.Named("id", sampleId)}
 
-	query, err := sqlite.MakePermissionsSql(seqs.CanViewSampleSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(seqsdb.CanViewSampleSql, isAdmin, permissions, &namedArgs)
 
 	if err != nil {
 		return err
@@ -224,7 +225,7 @@ func Datasets(assembly string,
 	// build sql.Named args
 	namedArgs := []any{sql.Named("assembly", assembly)}
 
-	query, err := sqlite.MakePermissionsSql(seqs.DatasetsSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(seqsdb.DatasetsSql, isAdmin, permissions, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
