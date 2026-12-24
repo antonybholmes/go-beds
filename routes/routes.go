@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/antonybholmes/go-beds/beddb"
+	"github.com/antonybholmes/go-beds/db"
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-genome"
 	"github.com/antonybholmes/go-users"
@@ -77,7 +77,7 @@ func ParseBedParamsFromPost(c *gin.Context) (*BedsParams, error) {
 // }
 
 func SearchSamplesRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 		assembly := c.Param("assembly")
 
 		if assembly == "" {
@@ -93,7 +93,7 @@ func SearchSamplesRoute(c *gin.Context) {
 
 		query := c.Query("search")
 
-		samples, err := beddb.Instance().Search(query, assembly, isAdmin, user.Permissions)
+		samples, err := db.Search(query, assembly, user.Permissions, isAdmin)
 
 		if err != nil {
 			c.Error(err)
@@ -105,7 +105,7 @@ func SearchSamplesRoute(c *gin.Context) {
 }
 
 func BedRegionsRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, isAdmin bool, user *users.AuthUserJWTClaims) {
+	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
 		params, err := ParseBedParamsFromPost(c)
 
 		if err != nil {
@@ -118,7 +118,7 @@ func BedRegionsRoute(c *gin.Context) {
 			return
 		}
 
-		features, err := beddb.Instance().Regions(params.Samples, params.Location, isAdmin, user.Permissions)
+		features, err := db.Regions(params.Samples, params.Location, isAdmin, user.Permissions)
 
 		if err != nil {
 			c.Error(err)
