@@ -172,13 +172,13 @@ func CanViewSample(sampleId string,
 	}
 
 	var id string
-	err = instance.db.QueryRow(query, namedArgs...).Scan(&id)
-
-	// no rows means no permission
-	if err != nil {
+	if err := instance.db.QueryRow(query, namedArgs...).Scan(&id); err != nil {
+		// no rows means no permission
 		return err
 	}
 
+	// no rows means no permission
+	// removed because handled above
 	// sanity
 	if id != sampleId {
 		return fmt.Errorf("permission denied to view sample %s", sampleId)
@@ -186,38 +186,6 @@ func CanViewSample(sampleId string,
 
 	return nil
 }
-
-// func  Platforms(assembly string, isAdmin bool, permissions []string) ([]*seqs.Platform, error) {
-// 	namedArgs := []any{sql.Named("assembly", assembly)}
-
-// 	query := sqlite.MakePermissionsSql(seqs.PlatformsSql, isAdmin, permissions, &namedArgs)
-
-// 	rows, err := bdb.db.Query(query, namedArgs...)
-
-// 	if err != nil {
-// 		return nil, err //fmt.Errorf("there was an error with the database query")
-// 	}
-
-// 	defer rows.Close()
-
-// 	ret := make([]*seqs.Platform, 0, 10)
-
-// 	for rows.Next() {
-// 		var platform seqs.Platform
-
-// 		err := rows.Scan(&platform.Genome,
-// 			&platform.Assembly,
-// 			&platform.Platform)
-
-// 		if err != nil {
-// 			return nil, err //fmt.Errorf("there was an error with the database records")
-// 		}
-
-// 		ret = append(ret, &platform)
-// 	}
-
-// 	return ret, nil
-// }
 
 func Datasets(assembly string,
 	isAdmin bool,
@@ -245,13 +213,11 @@ func Datasets(assembly string,
 	for rows.Next() {
 		var dataset seqs.Dataset
 
-		err := rows.Scan(&dataset.Id,
+		if err := rows.Scan(&dataset.Id,
 			&dataset.Assembly,
 			&dataset.Platform,
 			&dataset.Institution,
-			&dataset.Name)
-
-		if err != nil {
+			&dataset.Name); err != nil {
 			return nil, err //fmt.Errorf("there was an error with the database records")
 		}
 
@@ -264,43 +230,6 @@ func Datasets(assembly string,
 
 	return ret, nil
 }
-
-// func  PlatformDatasets(platform string, assembly string, isAdmin bool, permissions []string) ([]*seqs.Dataset, error) {
-// 	// build sql.Named args
-
-// 	namedArgs := []any{sql.Named("assembly", assembly), sql.Named("platform", platform)}
-
-// 	query := sqlite.MakePermissionsSql(seqs.PlatformDatasetsSql, isAdmin, permissions, &namedArgs)
-
-// 	// execute query
-
-// 	rows, err := bdb.db.Query(query, namedArgs...)
-
-// 	if err != nil {
-// 		return nil, err //fmt.Errorf("there was an error with the database query")
-// 	}
-
-// 	defer rows.Close()
-
-// 	ret := make([]*seqs.Dataset, 0, 10)
-
-// 	for rows.Next() {
-// 		var dataset seqs.Dataset
-
-// 		err := rows.Scan(&dataset.Id,
-// 			&dataset.Assembly,
-// 			&dataset.Platform,
-// 			&dataset.Name)
-
-// 		if err != nil {
-// 			return nil, err //fmt.Errorf("there was an error with the database records")
-// 		}
-
-// 		ret = append(ret, &dataset)
-// 	}
-
-// 	return ret, nil
-// }
 
 func Beds(genome string, platform string) ([]*beds.BedSample, error) {
 	rows, err := instance.db.Query(BedsSql, genome, platform)
@@ -328,23 +257,11 @@ func Beds(genome string, platform string) ([]*beds.BedSample, error) {
 
 func Search(q string,
 	assembly string,
-
 	permissions []string,
 	isAdmin bool,
 ) ([]*beds.BedSample, error) {
 	var rows *sql.Rows
 	var err error
-
-	// if platform != "" {
-	// 	// platform specific search
-	// 	rows, err = sdb.db.Query(SearchPlatformSamplesSql,
-	// 		sql.Named("assembly", assembly),
-	// 		sql.Named("platform", platform),
-	// 		sql.Named("id", query),
-	// 		sql.Named("q", fmt.Sprintf("%%%s%%", query)))
-
-	// } else {
-	//search all platforms within assembly
 
 	assembly, err = webquery.ValidateLowerCaseValue(assembly)
 	if err != nil {
@@ -438,9 +355,7 @@ func Regions(sampleIds []string,
 	}
 
 	for rows.Next() {
-		err := rows.Scan(&sampleId, &chr, &start, &end, &name, &score, &tagData)
-
-		if err != nil {
+		if err := rows.Scan(&sampleId, &chr, &start, &end, &name, &score, &tagData); err != nil {
 			return ret, err //fmt.Errorf("there was an error with the database records")
 		}
 
@@ -470,50 +385,7 @@ func Regions(sampleIds []string,
 	}
 
 	return ret, nil
-
 }
-
-// func  SampleReader(sampleId string, isAdmin bool, permissions []string) (*BedReader, error) {
-// 	namedArgs := []any{sql.Named("id", sampleId)}
-
-// 	query := sqlite.MakePermissionsSql(BedFromIdSql, isAdmin, permissions, &namedArgs)
-
-// 	row := bdb.db.QueryRow(query, namedArgs...)
-
-// 	sample, err := rowToSample(row)
-
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	url := filepath.Join(bdb.dir, sample.Url+sys.SqliteReadOnlySuffix)
-
-// 	return NewBedReader(url)
-// }
-
-// func rowToSample(rows *sql.Row) (*BedSample, error) {
-// 	var sample BedSample
-// 	var tags string
-
-// 	err := rows.Scan(&sample.Id,
-// 		&sample.Genome,
-// 		&sample.Assembly,
-// 		&sample.Technology,
-// 		&sample.Dataset,
-// 		&sample.Name,
-// 		&sample.Type,
-// 		&sample.Regions,
-// 		&sample.Url,
-// 		&tags)
-
-// 	if err != nil {
-// 		return nil, err //fmt.Errorf("there was an error with the database records")
-// 	}
-
-// 	sample.Tags = seqs.TagsToList(tags)
-
-// 	return &sample, nil
-// }
 
 func rowsToSample(rows *sql.Rows) (*beds.BedSample, error) {
 	var sample beds.BedSample
