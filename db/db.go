@@ -165,7 +165,7 @@ func CanViewSample(sampleId string,
 	permissions []string) error {
 	namedArgs := []any{sql.Named("id", sampleId)}
 
-	query, err := sqlite.MakePermissionsSql(seqsdb.CanViewSampleSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(seqsdb.CanViewSampleSql, permissions, isAdmin, &namedArgs)
 
 	if err != nil {
 		return err
@@ -193,7 +193,7 @@ func Datasets(assembly string,
 	// build sql.Named args
 	namedArgs := []any{sql.Named("assembly", assembly)}
 
-	query, err := sqlite.MakePermissionsSql(seqsdb.DatasetsSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(seqsdb.DatasetsSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -273,7 +273,7 @@ func Search(q string,
 			sql.Named("id", q),
 			sql.Named("q", fmt.Sprintf("%%%s%%", q))}
 
-		query, err := sqlite.MakePermissionsSql(SearchBedSql, isAdmin, permissions, &namedArgs)
+		query, err := sqlite.MakePermissionsSql(SearchBedSql, permissions, isAdmin, &namedArgs)
 		if err != nil {
 			return nil, err
 		}
@@ -284,7 +284,7 @@ func Search(q string,
 	} else {
 		namedArgs := []any{sql.Named("assembly", assembly)}
 
-		query, err := sqlite.MakePermissionsSql(AllBedsSql, isAdmin, permissions, &namedArgs)
+		query, err := sqlite.MakePermissionsSql(AllBedsSql, permissions, isAdmin, &namedArgs)
 		if err != nil {
 			return nil, err
 		}
@@ -324,7 +324,7 @@ func Regions(sampleIds []string,
 		sql.Named("start", location.Start()),
 		sql.Named("end", location.End())}
 
-	query, err := sqlite.MakePermissionsSql(OverlappingRegionsSql, isAdmin, permissions, &namedArgs)
+	query, err := sqlite.MakePermissionsSql(OverlappingRegionsSql, permissions, isAdmin, &namedArgs)
 	if err != nil {
 		return nil, err
 	}
