@@ -8,8 +8,7 @@ import (
 	"github.com/antonybholmes/go-beds/db"
 	"github.com/antonybholmes/go-dna"
 	"github.com/antonybholmes/go-genome"
-	"github.com/antonybholmes/go-users"
-	"github.com/antonybholmes/go-users/middleware"
+	"github.com/antonybholmes/go-users/session"
 
 	"github.com/antonybholmes/go-web"
 )
@@ -77,54 +76,59 @@ func ParseBedParamsFromPost(c *gin.Context) (*BedsParams, error) {
 // }
 
 func SearchSamplesRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
-		assembly := c.Param("assembly")
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if assembly == "" {
-			web.BadReqResp(c, ErrNoBedsSupplied)
-			return
-		}
+	assembly := c.Param("assembly")
 
-		assembly, err := genome.NormalizeAssembly(assembly)
-		if err != nil {
-			web.BadReqResp(c, err)
-			return
-		}
+	if assembly == "" {
+		web.BadReqResp(c, ErrNoBedsSupplied)
+		return
+	}
 
-		query := c.Query("search")
+	assembly, err = genome.NormalizeAssembly(assembly)
+	if err != nil {
+		web.BadReqResp(c, err)
+		return
+	}
 
-		samples, err := db.Search(query, assembly, user.Permissions, isAdmin)
+	query := c.Query("search")
 
-		if err != nil {
-			c.Error(err)
-			return
-		}
+	samples, err := db.Search(query, assembly, validator.User)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		web.MakeDataResp(c, "", samples)
-	})
+	web.MakeDataResp(c, "", samples)
 }
 
 func BedRegionsRoute(c *gin.Context) {
-	middleware.JWTUserWithPermissionsRoute(c, func(c *gin.Context, user *users.AuthUserJWTClaims, isAdmin bool) {
-		params, err := ParseBedParamsFromPost(c)
+	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if err != nil {
-			c.Error(err)
-			return
-		}
+	params, err := ParseBedParamsFromPost(c)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if len(params.Samples) == 0 {
-			web.BadReqResp(c, ErrNoBedsSupplied)
-			return
-		}
+	if len(params.Samples) == 0 {
+		web.BadReqResp(c, ErrNoBedsSupplied)
+		return
+	}
 
-		features, err := db.Regions(params.Samples, params.Location, isAdmin, user.Permissions)
+	features, err := db.Regions(params.Samples, params.Location, validator.User)
+	if err != nil {
+		c.Error(err)
+		return
+	}
 
-		if err != nil {
-			c.Error(err)
-			return
-		}
-
-		web.MakeDataResp(c, "", features)
-	})
+	web.MakeDataResp(c, "", features)
 }
