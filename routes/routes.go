@@ -76,7 +76,7 @@ func ParseBedParamsFromPost(c *gin.Context) (*BedsParams, error) {
 // }
 
 func SearchSamplesRoute(c *gin.Context) {
-	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	validator, err := session.NewValidator(c).LoadAuthUser().Ok()
 	if err != nil {
 		c.Error(err)
 		return
@@ -107,7 +107,7 @@ func SearchSamplesRoute(c *gin.Context) {
 }
 
 func BedRegionsRoute(c *gin.Context) {
-	validator, err := session.NewValidator(c).LoadAuthUserFromToken().Ok()
+	validator, err := session.NewValidator(c).LoadAuthUser().Ok()
 	if err != nil {
 		c.Error(err)
 		return
